@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+.coverage
+
+outputs/
+data/intermediate/
+data/processed/
+data/mock/

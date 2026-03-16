@@ -1,0 +1,60 @@
+{
+  "project_name": "randopt_lora_prompt_gen_eval",
+  "seed": 42,
+  "paths": {
+    "raw_dir": "data/raw",
+    "intermediate_dir": "data/intermediate",
+    "processed_dir": "data/processed",
+    "mock_dir": "data/mock",
+    "output_dir": "outputs",
+    "system_prompt_path": "/mnt/nas/xiancheng_522760/AIGC/projects/generative-pic/prompt/system_prompt_text.md"
+  },
+  "data": {
+    "source_mode": "processed",
+    "source_jsonl": "data/processed/test.jsonl",
+    "sample_limit": 12,
+    "generate_mock_if_missing": true,
+    "split": {
+      "train_ratio": 0.7,
+      "val_ratio": 0.15,
+      "test_ratio": 0.15,
+      "random_seed": 42,
+      "bucket_by": "difficulty_bucket"
+    }
+  },
+  "sft": {},
+  "reward": {},
+  "randopt": {},
+  "evaluation": {
+    "dry_run": true,
+    "output_path": "outputs/eval/report.json",
+    "comparison_models": [
+      "baseline",
+      "sft",
+      "randopt"
+    ],
+    "max_samples": 12
+  },
+  "inference": {
+    "predictor_type": "mock",
+    "adapter_path": "outputs/randopt/best_adapter.json",
+    "variant_adapter_paths": {
+      "sft": "outputs/sft/mock_adapter.json",
+      "randopt": "outputs/randopt/best_adapter.json"
+    },
+    "max_new_tokens": 512
+  },
+  "generation": {
+    "backend": "mock",
+    "script_executable": "python3",
+    "script_path": "scripts/mock_image_generator_script.py",
+    "script_args": [],
+    "script_workdir": ".",
+    "output_dir": "outputs/generated_images",
+    "request_timeout_sec": 120,
+    "fallback_to_mock_if_unavailable": true
+  },
+  "notes": {
+    "stage": "eval"
+  }
+}

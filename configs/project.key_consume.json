@@ -1,0 +1,106 @@
+{
+  "project_name": "randopt_lora_key_consume",
+  "seed": 42,
+  "paths": {
+    "raw_dir": "data",
+    "intermediate_dir": "data/intermediate",
+    "processed_dir": "data/processed",
+    "mock_dir": "data/mock",
+    "output_dir": "outputs",
+    "system_prompt_path": "/mnt/nas/xiancheng_522760/AIGC/projects/generative-pic/prompt/system_prompt_text.md"
+  },
+  "data": {
+    "source_mode": "raw",
+    "source_jsonl": "data/key_consume.jsonl",
+    "sample_limit": 128,
+    "generate_mock_if_missing": true,
+    "split": {
+      "train_ratio": 0.7,
+      "val_ratio": 0.15,
+      "test_ratio": 0.15,
+      "random_seed": 42,
+      "bucket_by": "difficulty_bucket"
+    }
+  },
+  "sft": {
+    "dry_run": true,
+    "base_model_name": "Qwen/Qwen3.5-9B",
+    "tiny_fallback_model": "mock-qwen-tiny",
+    "output_dir": "outputs/sft_key_consume",
+    "max_seq_length": 2048,
+    "num_train_epochs": 1,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0002,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "reward": {
+    "text": {
+      "valid_json_weight": 0.15,
+      "strict_keys_weight": 0.1,
+      "prompt_length_weight": 0.1,
+      "abc_coverage_weight": 0.2,
+      "constraint_violation_weight": 0.2,
+      "redundancy_penalty_weight": 0.25
+    },
+    "image": {
+      "scene_richness_weight": 0.12,
+      "text_position_reasonableness_weight": 0.22,
+      "text_renderability_weight": 0.22,
+      "keyword_carrier_match_weight": 0.14,
+      "ip_consistency_weight": 0.1,
+      "composition_quality_weight": 0.12,
+      "random_text_penalty_weight": 0.08
+    }
+  },
+  "randopt": {
+    "dry_run": true,
+    "output_dir": "outputs/randopt_key_consume",
+    "iterations": 2,
+    "num_candidates": 4,
+    "top_k": 2,
+    "noise_scale": 0.08,
+    "base_adapter_path": "outputs/sft_key_consume/mock_adapter.json"
+  },
+  "evaluation": {
+    "dry_run": true,
+    "output_path": "outputs/eval/key_consume_report.json",
+    "comparison_models": [
+      "baseline",
+      "sft",
+      "randopt"
+    ],
+    "max_samples": 32
+  },
+  "inference": {
+    "predictor_type": "mock",
+    "adapter_path": "outputs/randopt_key_consume/best_adapter.json",
+    "variant_adapter_paths": {
+      "sft": "outputs/sft_key_consume/mock_adapter.json",
+      "randopt": "outputs/randopt_key_consume/best_adapter.json"
+    },
+    "max_new_tokens": 512
+  },
+  "generation": {
+    "backend": "mock",
+    "script_executable": "python3",
+    "script_path": "scripts/mock_image_generator_script.py",
+    "script_args": [],
+    "script_workdir": ".",
+    "output_dir": "outputs/generated_images_key_consume",
+    "request_timeout_sec": 120,
+    "fallback_to_mock_if_unavailable": true
+  },
+  "notes": {
+    "mode": "raw_key_consume",
+    "description": "Use data/key_consume.jsonl as raw input source."
+  }
+}

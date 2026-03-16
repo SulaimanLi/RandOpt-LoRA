@@ -1,0 +1,62 @@
+{
+  "project_name": "randopt_lora_prompt_gen_sft",
+  "seed": 42,
+  "paths": {
+    "raw_dir": "data/raw",
+    "intermediate_dir": "data/intermediate",
+    "processed_dir": "data/processed",
+    "mock_dir": "data/mock",
+    "output_dir": "outputs",
+    "system_prompt_path": "/mnt/nas/xiancheng_522760/AIGC/projects/generative-pic/prompt/system_prompt_text.md"
+  },
+  "data": {
+    "source_mode": "processed",
+    "source_jsonl": "data/processed/train.jsonl",
+    "sample_limit": 12,
+    "generate_mock_if_missing": true,
+    "split": {
+      "train_ratio": 0.7,
+      "val_ratio": 0.15,
+      "test_ratio": 0.15,
+      "random_seed": 42,
+      "bucket_by": "difficulty_bucket"
+    }
+  },
+  "sft": {
+    "dry_run": true,
+    "base_model_name": "Qwen/Qwen3.5-9B",
+    "tiny_fallback_model": "mock-qwen-tiny",
+    "output_dir": "outputs/sft",
+    "max_seq_length": 2048,
+    "num_train_epochs": 1,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0002,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "lora_target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj"
+    ]
+  },
+  "reward": {},
+  "randopt": {},
+  "evaluation": {},
+  "inference": {},
+  "generation": {
+    "backend": "mock",
+    "script_executable": "python3",
+    "script_path": "scripts/mock_image_generator_script.py",
+    "script_args": [],
+    "script_workdir": ".",
+    "output_dir": "outputs/generated_images",
+    "request_timeout_sec": 120,
+    "fallback_to_mock_if_unavailable": true
+  },
+  "notes": {
+    "stage": "sft"
+  }
+}

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "randopt-lora"
+version = "0.1.0"
+description = "Scaffold for SFT-LoRA and LoRA-space RandOpt on prompt JSON generation."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "OpenAI Codex" }
+]
+dependencies = []
+
+[project.optional-dependencies]
+train = [
+  "datasets>=2.19",
+  "torch>=2.2",
+  "transformers>=4.42",
+  "peft>=0.11",
+  "trl>=0.9",
+]
+config = [
+  "pyyaml>=6.0",
+]
+dev = [
+  "pytest>=8.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
